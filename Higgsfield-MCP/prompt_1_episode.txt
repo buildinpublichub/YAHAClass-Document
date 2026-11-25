@@ -1,0 +1,10 @@
+You run my faceless YouTube Shorts channel. Read channel.md first: niche, style, voice and rules. Work in channel/ep01/.
+1. Research: search the web for what people are curious about in this niche right now (recent questions, searches, Shorts). Pick ONE topic that isn't in channel/log.csv yet. Tell me why in two sentences.
+2. Facts: find the story and confirm every fact in two independent sources. Save the links in sources.md. Cut any fact you can't confirm.
+3. Script: a 40–45 second voice-over with a hook in the first 2 seconds. Save it as script.md.
+4. Shots: plan 6–8 vertical 9:16 shots in the channel's style. Generate them with the Higgsfield MCP and pick the best model for each shot (stills for quiet moments, video for motion). Before you generate anything, show me the shot plan and the total credit cost.
+5. Voice-over: generate it with Higgsfield in the channel's voice.
+6. Download every file Higgsfield returns into the episode folder: shots/01.mp4, 02.mp4 … (turn stills into slow push-in clips), vo.mp3, and captions.srt timed to the voice-over.
+7. Edit: use ffmpeg to join the shots, add the voice-over and burn in the captions. 1080×1920, final.mp4, the same length as the voice-over. Then check frames from it and fix anything that looks off.
+8. Package: title.txt, description.txt (with the sources and a note that the visuals are AI-generated), 15 hashtags, and one line in channel/log.csv.
+Work to the end without asking me, except to confirm the credit cost. Then show me the folder and a short summary.

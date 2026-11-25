@@ -1,0 +1,2 @@
+Cut the first 15 seconds of channel/ep01/final.mp4 into channel/ep01/hook15.mp4. Score it with Higgsfield's virality predictor and explain the scores in plain words.
+Then fix only what the scores say is weak (hook line, first shot, first captions), rebuild it as final_v2.mp4, cut its first 15 seconds again and score that. Show both scores side by side.

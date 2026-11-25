@@ -1,0 +1,2 @@
+Make the next episode in channel/ep02/, exactly the same way, with a topic that isn't in channel/log.csv.
+Then write channel/calendar.md: seven topics for next week, one per day, each with its hook line.
