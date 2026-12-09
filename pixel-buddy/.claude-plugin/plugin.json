@@ -1,0 +1,11 @@
+{
+  "name": "pixel-buddy",
+  "version": "1.0.0",
+  "description": "A pixel character above the Claude Code prompt that acts out what Claude is doing, walks its dog while Claude works, and chats while it waits",
+  "author": { "name": "buildinpublichub" },
+  "homepage": "https://github.com/buildinpublichub/pixel-buddy",
+  "repository": "https://github.com/buildinpublichub/pixel-buddy",
+  "license": "MIT",
+  "keywords": ["mod", "animation", "pixel-art", "status", "terminal", "ghostty", "kitty"],
+  "types": "./types/index.d.ts"
+}

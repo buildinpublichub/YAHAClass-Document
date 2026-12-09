@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Claude Code 小人动画 · 效果预览</title>
+<style>
+  :root {
+    --bg: #15141a; --panel: #1f1e26; --line: #34323d; --text: #e8e6e3; --dim: #8b8893;
+    --accent: #d97757; --fs: 16px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 -apple-system, "PingFang SC", sans-serif; }
+  main { max-width: 1280px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 40px 0 12px; }
+  .sub { color: var(--dim); margin: 0 0 24px; }
+
+  /* the terminal */
+  .term { background: #1c1b22; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 20px 60px #0008; }
+  .bar { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: #24232b; border-bottom: 1px solid var(--line); }
+  .bar i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .bar span { margin-left: 10px; color: var(--dim); font-size: 13px; }
+  .screen { font: var(--fs)/1.25 "SF Mono", Menlo, monospace; padding: 14px 16px 10px; }
+  .log { min-height: calc(var(--ch) * 9); display: flex; flex-direction: column; justify-content: flex-end; }
+  .log div { white-space: pre-wrap; min-height: var(--ch); }
+  .log .you { color: #c9c6cf; } .log .you::before { content: "> "; color: var(--dim); }
+  .log .tool::before { content: "⏺ "; color: #7cc47c; } .log .err::before { content: "⏺ "; color: #e06c6c; }
+  .log .out { color: var(--dim); padding-left: 2ch; } .log .out::before { content: "⎿  "; }
+  .band { height: calc(var(--ch) * 3); display: flex; align-items: center; margin-top: var(--ch); }
+  .band img { image-rendering: auto; display: block; }
+  .band .say { align-self: flex-end; line-height: 1; padding-bottom: calc(var(--ch) * 0.1); padding-left: 2ch; white-space: nowrap; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .prompt { border-top: 1px solid #555; border-bottom: 1px solid #555; padding: 2px 0; margin-top: 2px; }
+  .prompt::before { content: "❯ "; color: var(--text); }
+  .mode { color: #e5a540; padding-top: 2px; } .mode span { color: var(--dim); }
+
+  /* controls */
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0 0; }
+  button { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer; }
+  button:hover { border-color: #5a5766; } button.on { border-color: var(--accent); color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #1a1208; font-weight: 600; }
+  label.ctl { color: var(--dim); display: flex; align-items: center; gap: 8px; margin-left: 8px; }
+  .hint { color: var(--dim); font-size: 13px; margin-top: 8px; }
+
+  /* gallery */
+  .grid { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .card img { height: 84px; display: block; background: #1c1b22; border-radius: 6px; }
+  .card b { display: block; margin-top: 8px; } .card small { color: var(--dim); }
+  video { width: 100%; border-radius: 10px; border: 1px solid var(--line); background: #1c1b22; display: block; }
+  table { border-collapse: collapse; width: 100%; } td, th { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); } th { color: var(--dim); font-weight: 500; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Claude Code 小人动画 · 效果预览</h1>
+  <p class="sub">模拟 Ghostty 里的 Claude Code：输入框上方那一行就是动画区域（3 行高）。点"自动演示"看一次完整的干活流程，或点下面的按钮单独看每种状态。</p>
+
+  <div class="term">
+    <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>~/my-project — claude</span></div>
+    <div class="screen" id="screen">
+      <div class="log" id="log"></div>
+      <div class="band" id="band"></div>
+      <div class="prompt" id="prompt">&nbsp;</div>
+      <div class="mode">⏵⏵ auto mode on <span>(shift+tab to cycle)</span></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="demo">▶ 自动演示</button>
+    <button id="walk">🐕 遛狗（Claude 工作中）</button>
+    <span id="moods"></span>
+  </div>
+  <div class="controls">
+    <label class="ctl">字号 <input type="range" id="fs" min="11" max="24" value="16"> <span id="fsv">16px</span></label>
+    <label class="ctl">终端宽度 <input type="range" id="tw" min="50" max="100" value="100"> <span id="twv">100%</span></label>
+  </div>
+  <p class="hint">动画大小按字符格计算：调字号时它跟着文字一起变大变小，跟屏幕分辨率无关。拖"终端宽度"可以看到遛狗总是从最左边走到最右边。所有状态都是左右结构、3 行高，小人一样大。</p>
+
+  <h2>所有状态</h2>
+  <p class="sub">每张图都是 3 行高、按实际列数等比显示，小人大小一致。</p>
+  <div class="grid" id="grid"></div>
+
+
+  <h2>什么时候显示什么</h2>
+  <table>
+    <tr><th>Claude 在做什么</th><th>输入框上方显示</th></tr>
+    <tr><td>刚发出问题</td><td>思考（3 秒）</td></tr>
+    <tr><td>Claude 调用工具（改文件、跑命令、搜索、上网、派子任务…）</td><td>对应的动画，至少 3 秒，工具没跑完就一直显示</td></tr>
+    <tr><td>干活中的其他时间（思考、等模型回复）</td><td>🐕 小人牵着狗从左走到右</td></tr>
+    <tr><td>回答完</td><td>搞定！（4 秒）</td></tr>
+    <tr><td>平时</td><td>待命，旁边逐字打出一句话，8 秒换一句（在 ~/.claude/pixel-buddy.json 里改）</td></tr>
+    <tr><td>5 分钟没动静</td><td>睡着了 zzz</td></tr>
+  </table>
+</main>
+
+<script>
+const META = {"idle": {"frames": 120, "ms": 33, "columns": 8}, "thinking": {"frames": 72, "ms": 33, "columns": 12}, "coding": {"frames": 120, "ms": 33, "columns": 14}, "terminal": {"frames": 120, "ms": 33, "columns": 18}, "search": {"frames": 90, "ms": 33, "columns": 10}, "browse": {"frames": 90, "ms": 33, "columns": 17}, "agents": {"frames": 120, "ms": 33, "columns": 23}, "tools": {"frames": 120, "ms": 33, "columns": 11}, "bug": {"frames": 90, "ms": 33, "columns": 11}, "success": {"frames": 60, "ms": 33, "columns": 13}, "sleep": {"frames": 180, "ms": 33, "columns": 21}, "walk": {"frames": 16, "ms": 33, "columns": 14, "subSteps": 4}};
+const LABELS = { idle: '待命中', thinking: '思考中…', coding: '写代码中…', terminal: '跑命令中…', search: '翻代码中…',
+  browse: '上网查资料…', agents: '召唤分身…', tools: '用工具中…', bug: '出 bug 了！', success: '搞定！', sleep: '睡着了 zzz' };
+const ROWS = 3;
+// the same defaults as ~/.claude/pixel-buddy.json, which the real mod reads
+const TALK = {"idleMessages": ["等你发号施令～", "准备就绪，随时开工", "有什么想做的？说吧", "下一个需求是什么？", "今天想造点什么？", "我在这儿，随叫随到", "你说，我来做", "键盘在等你，我也在等你", "代码不会自己写，但我会", "有 bug 尽管丢过来", "来吧，给我一个挑战", "灵感来了就告诉我", "你思考，我等待", "发呆中，戳我一下就醒", "摸鱼中，随时可以被抓回来", "咖啡已续杯，等你吩咐", "静候佳音……", "需求再离谱我也接得住", "要不要先重构点什么？", "测试还没写？我可以帮忙", "把想法丢进输入框就行", "随时可以开始，没有压力", "一句话的事，交给我", "待命中，请下达指令", "家人们谁懂啊，我在等需求", "主打一个随叫随到", "一整个待命住了", "狠狠期待住了", "拿捏了，下一个需求是？", "包的，交给我", "泰裤辣！随时开干", "尊嘟假嘟？今天不写代码？", "我真的会谢，快给点活儿吧", "栓 Q，没活干了", "芭比 Q 了，需求还没来", "鼠鼠我啊，等你好久了", "我是 i 人，等你先开口", "已读，等回", "人在工位，心在等你", "打工人打工魂，等你一声令下", "摆烂中，但随时可以卷起来", "卷起来！就差你一句话", "情绪稳定，等你吩咐", "遇事不决，问 Claude", "别 emo 了，来写代码吧", "破防了，怎么还没需求", "我嘞个豆，还没开工？", "这波啊，这波是在等你", "电子榨菜已备好，请下单", "依托答辩的代码？丢给我", "能跑就别动？我偏要优化", "硬控我五分钟了，来点活吧", "city 不 city 啊？来写点代码", "6 到飞起，就等你开口", "听劝，有事直接说", "班味不够浓，来点活儿"], "intervalSeconds": 8, "order": "random", "typewriter": true, "textColor": "#d97757", "font": "system", "textSize": 1.1};
+const talk = { index: -1, chars: [], shown: 0, since: Date.now() };
+
+// preload every frame
+const frames = {};
+for (const [k, m] of Object.entries(META)) {
+  frames[k] = Array.from({ length: m.frames }, (_, i) => {
+    const im = new Image(); im.src = `../assets/${k}/${String(i).padStart(3, '0')}.png`; return im.src;
+  });
+}
+
+const $ = id => document.getElementById(id);
+const st = { mood: 'idle', working: false, acting: false, actT: null, frame: 0, walkFrame: 0, col: 0, demo: null };
+const HOLD_MS = 3000;
+const walking = () => st.working && !st.acting;
+let cw = 9.6, ch = 20;
+
+function measure() {
+  const probe = document.createElement('span');
+  probe.textContent = 'M'.repeat(100);
+  probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:inherit';
+  $('screen').appendChild(probe);
+  cw = probe.getBoundingClientRect().width / 100;
+  ch = parseFloat(getComputedStyle($('screen')).fontSize) * 1.25;
+  probe.remove();
+  document.documentElement.style.setProperty('--ch', ch + 'px');
+  sayEl.style.fontSize = parseFloat(getComputedStyle($('screen')).fontSize) * TALK.textSize + 'px';
+  drawBand(true);
+}
+
+const band = $('band');
+const moodImg = new Image(), walkImg = new Image();
+const sayEl = document.createElement('span'); sayEl.className = 'say'; sayEl.style.color = TALK.textColor;
+const walkBox = document.createElement('div'); walkBox.style.cssText = 'display:flex;align-items:center';
+
+function drawBand(resize) {
+  if (walking()) {
+    const cols = Math.floor(band.getBoundingClientRect().width / cw) - 5;
+    const span = Math.max(0, cols - META.walk.columns);
+    st.col = Math.min(st.col, span); st.span = span;
+    if (walkBox.parentNode !== band || resize) {
+      band.replaceChildren(walkBox); walkBox.replaceChildren(walkImg);
+      walkImg.style.width = META.walk.columns * cw + 'px'; walkImg.style.height = ROWS * ch + 'px';
+    }
+    walkBox.style.paddingLeft = st.col * cw + 'px';
+    walkImg.src = frames.walk[st.walkFrame];
+  } else {
+    if (moodImg.parentNode !== band || resize) band.replaceChildren(moodImg, sayEl);
+    const typing = talk.shown < talk.chars.length;
+    sayEl.textContent = st.mood === 'idle' ? talk.chars.slice(0, talk.shown).join('') + (typing ? '▌' : '') : '';
+    moodImg.style.width = META[st.mood].columns * cw + 'px'; moodImg.style.height = ROWS * ch + 'px';
+    moodImg.src = frames[st.mood][st.frame];
+  }
+}
+
+setInterval(() => {
+  if (walking()) {
+    st.walkFrame = (st.walkFrame + 1) % META.walk.frames;
+    if (st.walkFrame % META.walk.subSteps === 0) st.col = st.col >= st.span ? 0 : st.col + 1;
+  } else {
+    st.frame = (st.frame + 1) % META[st.mood].frames;
+    if (st.mood === 'idle') {
+      if (talk.shown < talk.chars.length && st.frame % 2 === 0) talk.shown += 1;
+      if (Date.now() - talk.since > TALK.intervalSeconds * 1000) nextLine();
+    }
+  }
+  drawBand(false);
+}, 33);
+
+function nextLine() {
+  const n = TALK.idleMessages.length;
+  let i = TALK.order === 'sequence' ? (talk.index + 1) % n : Math.floor(Math.random() * n);
+  if (TALK.order === 'random' && n > 1 && i === talk.index) i = (i + 1) % n;
+  talk.index = i; talk.chars = [...TALK.idleMessages[i]];
+  talk.shown = TALK.typewriter ? 0 : talk.chars.length; talk.since = Date.now();
+}
+
+function setMood(m, working) {
+  if (m === 'idle' && (st.mood !== 'idle' || st.working)) nextLine();
+  if (m !== st.mood) st.frame = 0;
+  st.mood = m;
+  if (working !== undefined && working !== st.working) { st.working = working; st.col = 0; st.walkFrame = 0; }
+  // while working, a mood is acted out for HOLD_MS, then the dog walk takes over
+  clearTimeout(st.actT);
+  st.acting = !!st.working;
+  if (st.acting) st.actT = setTimeout(() => { st.acting = false; drawBand(true); syncButtons(); }, HOLD_MS);
+  drawBand(true);
+  syncButtons();
+}
+
+// controls
+const moodBtns = {};
+for (const k of Object.keys(LABELS)) {
+  const b = document.createElement('button'); b.textContent = LABELS[k].replace('…', '');
+  b.onclick = () => { stopDemo(); setMood(k, false); };
+  $('moods').appendChild(b); moodBtns[k] = b;
+}
+$('walk').onclick = () => { stopDemo(); clearTimeout(st.actT); st.working = !walking(); st.acting = false; st.col = 0; if (!st.working) setMood('idle', false); drawBand(true); syncButtons(); };
+function syncButtons() {
+  for (const [k, b] of Object.entries(moodBtns)) b.classList.toggle('on', !walking() && k === st.mood);
+  $('walk').classList.toggle('on', walking());
+}
+$('fs').oninput = e => { document.documentElement.style.setProperty('--fs', e.target.value + 'px'); $('fsv').textContent = e.target.value + 'px'; measure(); };
+$('tw').oninput = e => { document.querySelector('.term').style.width = e.target.value + '%'; $('twv').textContent = e.target.value + '%'; drawBand(true); };
+addEventListener('resize', () => drawBand(true));
+
+// the scripted demo
+const log = $('log');
+const say = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; log.appendChild(d); while (log.children.length > 9) log.firstChild.remove(); };
+const STEPS = [
+  [0, () => { log.replaceChildren(); $('prompt').textContent = '列出当前文件夹的文件，上网查下 Ghostty，再写个 hello.py 运行'; }],
+  [1800, () => { say('you', $('prompt').textContent); $('prompt').innerHTML = '&nbsp;'; setMood('thinking', true); }],
+  [5000, () => { say('tool', 'Bash(ls)'); say('out', 'README.md  src  package.json'); setMood('terminal', true); }],
+  [3400, () => { say('tool', 'Read(src/index.js)'); setMood('search', true); }],
+  [5000, () => { say('tool', 'WebSearch("Ghostty terminal")'); setMood('browse', true); }],
+  [5000, () => { say('tool', 'Write(hello.py)'); setMood('coding', true); }],
+  [5000, () => { say('err', 'Bash(python hello.py)'); say('out', 'zsh: command not found: python'); setMood('bug', true); }],
+  [3400, () => { say('tool', 'Bash(python3 hello.py)'); say('out', '你好'); setMood('terminal', true); }],
+  [5000, () => { say('', '全部完成：hello.py 已经运行，输出"你好"。'); setMood('success', false); }],
+  [4000, () => { setMood('idle', false); }],
+];
+function stopDemo() { if (st.demo) { clearTimeout(st.demo); st.demo = null; } }
+$('demo').onclick = () => {
+  stopDemo(); let i = 0;
+  const run = () => { STEPS[i][1](); i += 1; if (i < STEPS.length) st.demo = setTimeout(run, STEPS[i][0]); else st.demo = null; };
+  run();
+};
+
+// gallery
+for (const k of [...Object.keys(LABELS), 'walk']) {
+  const c = document.createElement('div'); c.className = 'card';
+  const im = document.createElement('img'); let f = 0;
+  im.style.width = META[k].columns * 14 + 'px';
+  setInterval(() => { f = (f + 1) % META[k].frames; im.src = frames[k][f]; }, 33);
+  c.append(im);
+  c.insertAdjacentHTML('beforeend', `<b>${k === 'walk' ? '🐕 遛狗（干活时）' : LABELS[k]}</b><small>assets/${k} · ${META[k].columns}×3 格</small>`);
+  $('grid').append(c);
+}
+
+nextLine(); measure(); syncButtons();
+</script>
+</body>
+</html>

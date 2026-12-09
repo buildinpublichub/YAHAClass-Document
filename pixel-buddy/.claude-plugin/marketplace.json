@@ -1,0 +1,6 @@
+{
+  "name": "pixel-buddy",
+  "description": "A pixel character above the Claude Code prompt that walks its dog while Claude works and chats while it waits",
+  "owner": { "name": "buildinpublichub" },
+  "plugins": [{ "name": "pixel-buddy", "source": "./" }]
+}
