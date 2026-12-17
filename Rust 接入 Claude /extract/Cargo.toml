@@ -1,0 +1,14 @@
+[package]
+name = "extract"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# 避坑二：除了给 anthropic 开启 schemars 特性外，项目本身也必须显式引入 serde(derive) 和 schemars
+anthropic = { version = "=0.2.0", features = ["schemars"] }
+schemars = "1"
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread"] }
+
+[dev-dependencies]
+anthropic = { version = "=0.2.0", features = ["schemars", "test-util"] }
