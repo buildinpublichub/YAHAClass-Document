@@ -1,0 +1,143 @@
+:root {
+  --bg: #f0f4f9;
+  --surface: #ffffff;
+  --surface-alt: #e9eef6;
+  --text: #1f1f1f;
+  --muted: #444746;
+  --border: #d3dbe6;
+  --blue: #1a73e8;
+  --blue-bg: #e8f0fe;
+  --green: #137333;
+  --green-bg: #e6f4ea;
+  --amber: #b06000;
+  --amber-bg: #fef7e0;
+  --red: #c5221f;
+  --red-bg: #fce8e6;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.app {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.topbar h1 { margin: 0; font-size: 26px; font-weight: 700; }
+.subtitle { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.topbar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  padding: 9px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+.btn-primary { background: var(--blue); border-color: var(--blue); color: #ffffff; }
+.btn-secondary { background: var(--surface); }
+.btn-full { width: 100%; margin-top: 6px; }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.btn-danger { color: var(--red); border-color: #f4c7c3; background: var(--red-bg); }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 20px 22px;
+}
+
+.kpi-card { display: flex; flex-direction: column; gap: 6px; }
+.kpi-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+.kpi-value { font-size: 30px; font-weight: 700; color: var(--text); }
+.kpi-meta { font-size: 13px; color: var(--muted); }
+.kpi-warn { background: var(--amber-bg); border-color: #f3d18d; }
+.kpi-warn .kpi-value { color: var(--amber); }
+
+.main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.side-col { display: flex; flex-direction: column; gap: 20px; }
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.card h2 { margin: 0 0 12px; font-size: 18px; }
+.card-head h2 { margin: 0; }
+.filters { display: flex; gap: 8px; }
+
+select, input {
+  font: inherit;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 11px 10px; border-bottom: 1px solid var(--surface-alt); text-align: left; white-space: nowrap; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+
+.pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.pill-active { background: var(--green-bg); color: var(--green); }
+.pill-paused { background: var(--surface-alt); color: var(--muted); }
+.pill-cat { background: var(--blue-bg); color: var(--blue); }
+
+.form-stack { display: flex; flex-direction: column; gap: 12px; }
+.form-stack label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.chart-bars { display: flex; flex-direction: column; gap: 10px; }
+.bar-row { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.bar-top { display: flex; justify-content: space-between; }
+.bar-track { height: 10px; border-radius: 9999px; background: var(--surface-alt); overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 9999px; background: var(--blue); }
+
+@media (max-width: 900px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .main-grid { grid-template-columns: 1fr; }
+}

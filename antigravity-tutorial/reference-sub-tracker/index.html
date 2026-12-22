@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SubTracker · 个人订阅与开支仪表盘</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1>个人订阅与日常开支仪表盘</h1>
+        <p class="subtitle">纯本地运行 · 零外部依赖 · 自动折算月度/年度开销</p>
+      </div>
+      <div class="topbar-actions">
+        <label class="btn btn-secondary" for="csvFileInput">导入 CSV</label>
+        <input id="csvFileInput" type="file" accept=".csv,text/csv" hidden />
+        <button id="loadSampleBtn" class="btn btn-secondary" type="button">载入示例数据</button>
+        <button id="exportCsvBtn" class="btn btn-primary" type="button">导出 CSV</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="核心统计">
+      <div class="card kpi-card">
+        <span class="kpi-label">每月活跃折算开销</span>
+        <strong class="kpi-value" id="monthlyTotal">$0.00</strong>
+        <span class="kpi-meta" id="activeCountMeta">0 项活跃订阅</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">全年预计总支出</span>
+        <strong class="kpi-value" id="yearlyTotal">$0.00</strong>
+        <span class="kpi-meta" id="pausedCountMeta">0 项已暂停（不计入）</span>
+      </div>
+      <div class="card kpi-card kpi-warn">
+        <span class="kpi-label">未来 7 天即将续费</span>
+        <strong class="kpi-value" id="upcomingCount">0 项</strong>
+        <span class="kpi-meta" id="upcomingPreview">暂无临近扣款</span>
+      </div>
+    </section>
+
+    <main class="main-grid">
+      <section class="card">
+        <div class="card-head">
+          <h2>订阅清单</h2>
+          <div class="filters">
+            <select id="cycleFilter" aria-label="按周期筛选">
+              <option value="all">全部周期</option>
+              <option value="monthly">仅月付</option>
+              <option value="yearly">仅年付</option>
+            </select>
+            <select id="statusFilter" aria-label="按状态筛选">
+              <option value="all">全部状态</option>
+              <option value="active">仅活跃</option>
+              <option value="paused">已暂停</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>服务名称</th>
+                <th>分类</th>
+                <th>金额 / 周期</th>
+                <th>折算月费</th>
+                <th>下次续费</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="subTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="side-col">
+        <section class="card">
+          <h2>新增订阅</h2>
+          <form id="subForm" class="form-stack">
+            <label>服务名称
+              <input id="fName" required placeholder="例如：Google AI Pro" />
+            </label>
+            <div class="form-row">
+              <label>分类
+                <select id="fCategory">
+                  <option>AI 工具</option>
+                  <option>云存储</option>
+                  <option>影音娱乐</option>
+                  <option>效率办公</option>
+                  <option>基础设施</option>
+                  <option>生活健康</option>
+                  <option>其他</option>
+                </select>
+              </label>
+              <label>金额 (USD)
+                <input id="fAmount" type="number" step="0.01" min="0" required placeholder="19.99" />
+              </label>
+            </div>
+            <div class="form-row">
+              <label>计费周期
+                <select id="fCycle">
+                  <option value="monthly">月付 (monthly)</option>
+                  <option value="yearly">年付 (yearly)</option>
+                </select>
+              </label>
+              <label>下次续费日期
+                <input id="fDate" type="date" required />
+              </label>
+            </div>
+            <button class="btn btn-primary btn-full" type="submit">添加到订阅清单</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>分类月度占比</h2>
+          <div id="categoryChart" class="chart-bars"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script src="./logic.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
